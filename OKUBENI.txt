@@ -1,0 +1,19 @@
+EZAN VAKTİ PRO - ANDROID
+
+APK ALMA (bilgisayarda program kurmadan)
+1) github.com'da ücretsiz hesapla yeni, boş bir depo aç.
+2) Bu zip'i aç; içindekilerin TAMAMINI (.github klasörü dahil) depoya yükle.
+3) "Actions" sekmesi > "APK" işi bitince altındaki "EzanVaktiPro-apk" dosyasını indir, zip'i aç.
+4) APK'yi telefona atıp kur ("bilinmeyen kaynaklar" izni ister).
+.github görünmüyorsa: depoda Add file > Create new file, ad: .github/workflows/apk.yml, içeriği yapıştır.
+
+ALTERNATİF: Android Studio ile klasörü aç > Build > Build APK.
+
+KENDİ EZAN SESİN: app/src/main/res/raw/ezan.mp3 olarak ekle (kullanım hakkın olan bir kayıt), yeniden derle.
+
+API ANAHTARI: gerekmiyor. Aladhan, Open-Meteo ve alquran.cloud anahtarsız çalışır.
+
+Telefonda: bildirim ve konum izinlerini ver. Pil tasarrufu alarmları geciktirirse uygulamayı "kısıtlamasız" yap.
+Widget: ana ekrana uzun bas > Widget'lar > Ezan Vakti Pro.
+
+Google Play için: imzalı AAB, gizlilik politikası, hava servisi ticari lisansı ve meal izni gerekir.

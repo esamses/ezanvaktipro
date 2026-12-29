@@ -1,0 +1,42 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ezan Vakti Pro</title><meta name="theme-color" content="#0b3b33"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div><b>Ezan Vakti Pro</b><button id="place" class="link">Konum seç</button></div><div id="clock"></div></header>
+<main>
+<section id="vakit">
+ <div class="hero"><small id="nextName">Vakitler yükleniyor…</small><div id="count">--:--:--</div><small id="dateline"></small></div>
+ <p id="err" class="warn" hidden></p>
+ <ul id="times" class="card"></ul>
+ <div class="card" id="weather">Hava durumu yükleniyor…</div>
+ <div class="card verse"><h3>Günün ayeti</h3><div id="daily">…</div></div>
+ <div class="card verse"><h3>Dakikalık ayet</h3><div id="minute">…</div></div>
+</section>
+<section id="kuran" hidden>
+ <div id="surahList"><div class="row"><input id="q" placeholder="Sure ara"><button id="dl">Tümünü indir</button></div><button id="resume" class="wide" hidden></button><ul id="surahs" class="card"></ul></div>
+ <div id="reader" hidden><button id="back" class="link">← Sureler</button><h2 id="stitle"></h2><div id="ayahs"></div></div>
+</section>
+<section id="dunya" hidden>
+ <div class="row"><input id="city" placeholder="Dünyada şehir ara"><button id="find">Ara</button></div>
+ <ul id="results" class="card" hidden></ul><ul id="world" class="card"></ul>
+ <div class="card center"><h3>Kıble</h3><div id="compass"><div id="needle">▲</div></div><p id="qibla"></p><button id="live">Canlı pusulayı aç</button></div>
+</section>
+<section id="kaza" hidden>
+ <div class="card"><h3>Kaza namazı takibi</h3><p class="muted">Borç sayısını kutuya yaz. Her kıldığında “Kıldım”a bas.</p><ul id="kazaList"></ul></div>
+</section>
+<section id="ayar" hidden>
+ <div class="card"><h3>Ezan uyarısı</h3>
+  <button id="perm" class="wide">Bildirim ve sesi etkinleştir</button><p id="permState" class="muted"></p>
+  <div id="alerts"></div>
+  <label>Vakitten önce hatırlat<select id="pre"><option value="0">Kapalı</option><option>5</option><option>10</option><option>15</option><option>30</option><option>45</option></select></label>
+  <label>Zil sesi<select id="tone"><option value="cift">Çift çan</option><option value="yumusak">Yumuşak</option><option value="dosya">Kendi ses dosyam (ezan)</option></select></label>
+  <label>Ses dosyası<input type="file" id="file" accept="audio/*"></label>
+  <div class="row"><button id="try">Sesi dene</button><button id="stop">Durdur</button></div>
+  <p class="warn">Uyarılar yalnızca uygulama açıkken çalar. Kapalıyken ezan için mağaza (Android/iOS) sürümü gerekir.</p>
+ </div>
+ <div class="card"><h3>Küçük hatırlatıcılar</h3><div class="row"><input id="rtext" placeholder="Örn. Cuma hazırlığı"><input type="time" id="rtime"><button id="radd">Ekle</button></div><ul id="rlist"></ul></div>
+ <div class="card"><h3>Hesaplama</h3><label>Yöntem<select id="method"><option value="13">Diyanet (Türkiye)</option><option value="3">Dünya İslam Birliği</option><option value="4">Ümmü'l-Kura</option><option value="5">Mısır</option><option value="2">ISNA (K. Amerika)</option></select></label><p class="muted">Resmî Diyanet takvimiyle birkaç dakikalık fark olabilir; kontrol edin.</p></div>
+</section>
+</main>
+<nav><button data-t="vakit" class="on">🕌<span>Vakitler</span></button><button data-t="kuran">📖<span>Kur'an</span></button><button data-t="dunya">🌍<span>Dünya</span></button><button data-t="kaza">📿<span>Kaza</span></button><button data-t="ayar">⚙️<span>Ayarlar</span></button></nav>
+<div id="toast" hidden></div>
+<script src="app.js"></script></body></html>
