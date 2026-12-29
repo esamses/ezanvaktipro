@@ -1,0 +1,15 @@
+{
+  "name": "Ezan Vakti Pro",
+  "short_name": "Ezan Vakti",
+  "lang": "tr",
+  "display": "standalone",
+  "theme_color": "#0A362E",
+  "background_color": "#071411",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

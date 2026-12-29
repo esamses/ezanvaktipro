@@ -1,42 +1,530 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ezan Vakti Pro</title><meta name="theme-color" content="#0b3b33"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="style.css"></head><body>
-<header><div><b>Ezan Vakti Pro</b><button id="place" class="link">Konum seç</button></div><div id="clock"></div></header>
-<main>
-<section id="vakit">
- <div class="hero"><small id="nextName">Vakitler yükleniyor…</small><div id="count">--:--:--</div><small id="dateline"></small></div>
- <p id="err" class="warn" hidden></p>
- <ul id="times" class="card"></ul>
- <div class="card" id="weather">Hava durumu yükleniyor…</div>
- <div class="card verse"><h3>Günün ayeti</h3><div id="daily">…</div></div>
- <div class="card verse"><h3>Dakikalık ayet</h3><div id="minute">…</div></div>
-</section>
-<section id="kuran" hidden>
- <div id="surahList"><div class="row"><input id="q" placeholder="Sure ara"><button id="dl">Tümünü indir</button></div><button id="resume" class="wide" hidden></button><ul id="surahs" class="card"></ul></div>
- <div id="reader" hidden><button id="back" class="link">← Sureler</button><h2 id="stitle"></h2><div id="ayahs"></div></div>
-</section>
-<section id="dunya" hidden>
- <div class="row"><input id="city" placeholder="Dünyada şehir ara"><button id="find">Ara</button></div>
- <ul id="results" class="card" hidden></ul><ul id="world" class="card"></ul>
- <div class="card center"><h3>Kıble</h3><div id="compass"><div id="needle">▲</div></div><p id="qibla"></p><button id="live">Canlı pusulayı aç</button></div>
-</section>
-<section id="kaza" hidden>
- <div class="card"><h3>Kaza namazı takibi</h3><p class="muted">Borç sayısını kutuya yaz. Her kıldığında “Kıldım”a bas.</p><ul id="kazaList"></ul></div>
-</section>
-<section id="ayar" hidden>
- <div class="card"><h3>Ezan uyarısı</h3>
-  <button id="perm" class="wide">Bildirim ve sesi etkinleştir</button><p id="permState" class="muted"></p>
-  <div id="alerts"></div>
-  <label>Vakitten önce hatırlat<select id="pre"><option value="0">Kapalı</option><option>5</option><option>10</option><option>15</option><option>30</option><option>45</option></select></label>
-  <label>Zil sesi<select id="tone"><option value="cift">Çift çan</option><option value="yumusak">Yumuşak</option><option value="dosya">Kendi ses dosyam (ezan)</option></select></label>
-  <label>Ses dosyası<input type="file" id="file" accept="audio/*"></label>
-  <div class="row"><button id="try">Sesi dene</button><button id="stop">Durdur</button></div>
-  <p class="warn">Uyarılar yalnızca uygulama açıkken çalar. Kapalıyken ezan için mağaza (Android/iOS) sürümü gerekir.</p>
- </div>
- <div class="card"><h3>Küçük hatırlatıcılar</h3><div class="row"><input id="rtext" placeholder="Örn. Cuma hazırlığı"><input type="time" id="rtime"><button id="radd">Ekle</button></div><ul id="rlist"></ul></div>
- <div class="card"><h3>Hesaplama</h3><label>Yöntem<select id="method"><option value="13">Diyanet (Türkiye)</option><option value="3">Dünya İslam Birliği</option><option value="4">Ümmü'l-Kura</option><option value="5">Mısır</option><option value="2">ISNA (K. Amerika)</option></select></label><p class="muted">Resmî Diyanet takvimiyle birkaç dakikalık fark olabilir; kontrol edin.</p></div>
-</section>
-</main>
-<nav><button data-t="vakit" class="on">🕌<span>Vakitler</span></button><button data-t="kuran">📖<span>Kur'an</span></button><button data-t="dunya">🌍<span>Dünya</span></button><button data-t="kaza">📿<span>Kaza</span></button><button data-t="ayar">⚙️<span>Ayarlar</span></button></nav>
-<div id="toast" hidden></div>
-<script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="tr" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>Ezan Vakti Pro</title>
+  <meta name="theme-color" content="#0A362E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M14.2 3.1a9.2 9.2 0 1 0 7.1 15.8 7.6 7.6 0 0 1-3.4.6 8.7 8.7 0 0 1-4.4-16.3c.2-.1.5-.1.7-.1zm2.6 3.1.7 1.8 1.9.2-1.4 1.3.4 1.9-1.6-1-1.6 1 .4-1.9-1.4-1.3 1.9-.2z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Ezan Vakti Pro</div>
+          <button id="place" class="loc-pill" type="button" aria-label="Konum seç">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="placeName">Konum seç</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="clock-box">
+        <div id="clock">--:--:--</div>
+        <div id="clockDay" class="clock-sub"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: VAKİTLER -->
+    <section id="vakit" class="tab-pane active">
+      <div class="hero-card">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="live-dot"></span>
+            <span id="nextName">Vakitler yükleniyor…</span>
+          </div>
+
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+              <circle id="ringFill" class="ring-fill" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="603.19"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="count" class="hero-count">--:--:--</div>
+              <div id="nextTimeHint" class="hero-time-hint">Bekleniyor</div>
+            </div>
+          </div>
+
+          <div id="dateline" class="hero-date"></div>
+          <div id="hijriLine" class="hero-hijri"></div>
+
+          <div class="hero-chips">
+            <div class="hero-chip">
+              <span class="chip-lbl">İmsak</span>
+              <span id="chipImsak" class="chip-val">--:--</span>
+            </div>
+            <div class="hero-chip">
+              <span class="chip-lbl">Güneş</span>
+              <span id="chipGunes" class="chip-val">--:--</span>
+            </div>
+            <div class="hero-chip highlight">
+              <span class="chip-lbl">İftar</span>
+              <span id="chipIftar" class="chip-val">--:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="err" class="alert-banner" hidden></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Günün Vakitleri</h2>
+          <button id="refreshTimes" class="icon-btn" type="button" aria-label="Vakitleri yenile">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+        <ul id="times" class="prayer-list"></ul>
+      </div>
+
+      <div id="hijriEventsCard" class="card" hidden>
+        <div class="card-head">
+          <h2>Yaklaşan Mübarek Günler</h2>
+          <span class="badge-soft">Hicri</span>
+        </div>
+        <ul id="hijriEvents" class="event-list"></ul>
+      </div>
+
+      <div class="card verse-card">
+        <div class="card-head">
+          <h2>Günün Ayeti</h2>
+          <div class="head-actions">
+            <button id="copyDaily" class="icon-btn" type="button" aria-label="Günün ayetini kopyala">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button id="shareDaily" class="icon-btn" type="button" aria-label="Günün ayetini paylaş">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="daily" class="verse-body">Yükleniyor…</div>
+      </div>
+
+      <div class="card verse-card subtle">
+        <div class="card-head">
+          <h2>Dakikalık Ayet</h2>
+          <button id="nextMinVerse" class="icon-btn" type="button" aria-label="Sonraki ayet">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div id="minute" class="verse-body">Yükleniyor…</div>
+      </div>
+
+      <div id="weather" class="card weather-card">
+        <div class="card-head">
+          <h2>Hava Durumu</h2>
+        </div>
+        <p class="muted">Hava durumu yükleniyor…</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: KUR'AN-I KERİM -->
+    <section id="kuran" class="tab-pane" hidden>
+      <div id="surahList">
+        <div class="quran-hero card">
+          <div>
+            <h2>Kur’ân-ı Kerîm</h2>
+            <p class="muted">114 sûre · Arapça hat ve Diyanet meali</p>
+          </div>
+          <div class="dl-wrap">
+            <button id="dl" class="btn btn-gold" type="button">Tümünü İndir</button>
+          </div>
+          <div id="dlProgressWrap" class="progress-bar-wrap" hidden>
+            <div id="dlProgressBar" class="progress-bar-fill"></div>
+            <span id="dlProgressText" class="muted small">0 / 114</span>
+          </div>
+        </div>
+
+        <button id="resume" class="resume-card" type="button" hidden>
+          <div class="resume-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v18l-8-4-8 4V4a2 2 0 0 1 2-2z"/></svg>
+          </div>
+          <div class="resume-text">
+            <small>Kaldığın Yerden Devam Et</small>
+            <strong id="resumeLabel"></strong>
+          </div>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="q" type="search" placeholder="Sûre adı veya numara ara…">
+          <button id="qClear" class="icon-btn" type="button" aria-label="Aramayı temizle" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <ul id="surahs" class="card surah-list"></ul>
+      </div>
+
+      <div id="reader" hidden>
+        <div class="reader-bar">
+          <button id="back" class="icon-btn" type="button" aria-label="Sure listesine dön">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="reader-title-group">
+            <h2 id="stitle"></h2>
+            <small id="smeta" class="muted"></small>
+          </div>
+          <div class="font-controls">
+            <button id="fontDown" class="chip-btn" type="button" aria-label="Yazıyı küçült">A−</button>
+            <button id="fontUp" class="chip-btn" type="button" aria-label="Yazıyı büyüt">A+</button>
+          </div>
+        </div>
+
+        <div class="segmented reader-modes" role="tablist" aria-label="Okuma modu">
+          <button type="button" data-rmode="both" class="on">Tümü</button>
+          <button type="button" data-rmode="ar">Arapça</button>
+          <button type="button" data-rmode="tr">Meal</button>
+        </div>
+
+        <div id="bismillah" class="bismillah" hidden>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+        <div id="ayahs" class="ayah-list"></div>
+
+        <div class="reader-nav">
+          <button id="prevSurah" class="btn btn-soft" type="button">← Önceki Sûre</button>
+          <button id="nextSurah" class="btn btn-soft" type="button">Sonraki Sûre →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DÜNYA & KIBLE -->
+    <section id="dunya" class="tab-pane" hidden>
+      <div class="card qibla-card">
+        <div class="card-head">
+          <h2>Kıble Pusulası</h2>
+          <span id="qiblaStatusBadge" class="badge-soft">Statik</span>
+        </div>
+
+        <div class="compass-stage">
+          <div id="compassGlow" class="compass-glow" aria-hidden="true"></div>
+          <svg id="compassSvg" class="compass-svg" viewBox="0 0 260 260" aria-label="Kıble pusulası">
+            <defs>
+              <radialGradient id="dialGrad" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0.01"/>
+              </radialGradient>
+            </defs>
+            <circle cx="130" cy="130" r="120" class="dial-outer"/>
+            <circle cx="130" cy="130" r="108" class="dial-inner" fill="url(#dialGrad)"/>
+            <g id="dialRing">
+              <g id="dialTicks"></g>
+              <text x="130" y="38" class="cardinal north">K</text>
+              <text x="223" y="135" class="cardinal">D</text>
+              <text x="130" y="232" class="cardinal">G</text>
+              <text x="37" y="135" class="cardinal">B</text>
+              <g id="kaabaMarker">
+                <line x1="130" y1="130" x2="130" y2="34" class="qibla-ray"/>
+                <polygon points="130,22 121,42 139,42" class="qibla-arrow"/>
+                <circle cx="130" cy="64" r="12" class="kaaba-badge"/>
+                <rect x="124" y="58" width="12" height="12" rx="2" class="kaaba-cube"/>
+                <line x1="124" y1="62" x2="136" y2="62" class="kaaba-band"/>
+              </g>
+            </g>
+            <polygon points="130,8 124,19 136,19" class="top-pointer"/>
+            <circle cx="130" cy="130" r="9" class="dial-hub"/>
+            <circle cx="130" cy="130" r="4" class="dial-hub-dot"/>
+          </svg>
+        </div>
+
+        <div class="qibla-metrics">
+          <div class="metric">
+            <span class="muted small">Kıble Açısı</span>
+            <strong id="qiblaAngle">--°</strong>
+          </div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="muted small">Kâbe Mesafesi</span>
+            <strong id="qiblaDist">-- km</strong>
+          </div>
+          <div class="metric-sep"></div>
+          <div class="metric">
+            <span class="muted small">Yönünüz</span>
+            <strong id="deviceHeading">Sabit</strong>
+          </div>
+        </div>
+
+        <p id="qibla" class="qibla-hint muted"></p>
+        <button id="live" class="btn btn-primary wide" type="button">Canlı Pusulayı Aç</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Şehir Ara &amp; Hızlı Seçim</h2>
+        </div>
+        <div class="search-row">
+          <input id="city" type="search" placeholder="Dünyada şehir ara (ör. Konya, Berlin)…">
+          <button id="find" class="btn btn-primary" type="button">Ara</button>
+        </div>
+        <div class="quick-cities" id="quickCities"></div>
+        <ul id="results" class="result-list" hidden></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Dünya Saatleri</h2>
+          <span class="muted small">Dokunarak seç</span>
+        </div>
+        <ul id="world" class="world-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: KAZA & TESBİH -->
+    <section id="kaza" class="tab-pane" hidden>
+      <div class="segmented" role="tablist" aria-label="İbadet takibi">
+        <button type="button" data-kmode="kaza" class="on">Kaza Namazı</button>
+        <button type="button" data-kmode="tesbih">Zikirmatik</button>
+      </div>
+
+      <div id="kazaPane">
+        <div class="kaza-hero card">
+          <div>
+            <small class="muted">Toplam Kaza Borcu</small>
+            <div id="kazaTotal" class="kaza-total">0</div>
+          </div>
+          <div class="kaza-stats">
+            <div class="stat-pill">
+              <span class="muted small">Tahmini gün</span>
+              <strong id="kazaDays">0</strong>
+            </div>
+            <div class="stat-pill gold">
+              <span class="muted small">Bugün kılınan</span>
+              <strong id="kazaToday">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Toplu Borç Ekle</h2>
+            <span class="muted small">Tüm vakitlere</span>
+          </div>
+          <div class="batch-row">
+            <button type="button" class="chip-btn" data-batch="1">+1 Gün</button>
+            <button type="button" class="chip-btn" data-batch="7">+1 Hafta</button>
+            <button type="button" class="chip-btn" data-batch="30">+1 Ay</button>
+            <button type="button" class="chip-btn" data-batch="365">+1 Yıl</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Vakitlere Göre Takip</h2>
+          </div>
+          <ul id="kazaList" class="kaza-list"></ul>
+        </div>
+      </div>
+
+      <div id="tesbihPane" hidden>
+        <div class="card tesbih-card">
+          <div class="zikir-chips" id="zikirChips"></div>
+          <div class="zikir-title" id="zikirLabel">Sübhânallâh</div>
+          <div class="zikir-sub muted" id="zikirMeaning">Allah her türlü noksanlıktan münezzehtir</div>
+
+          <button id="tesbihBtn" class="tesbih-ring-btn" type="button" aria-label="Zikir sayacı artır">
+            <svg viewBox="0 0 220 220" class="tesbih-svg" aria-hidden="true">
+              <circle class="t-track" cx="110" cy="110" r="95"></circle>
+              <circle id="tFill" class="t-fill" cx="110" cy="110" r="95" stroke-dasharray="596.9" stroke-dashoffset="596.9"></circle>
+            </svg>
+            <div class="tesbih-center">
+              <div id="tesbihCount" class="tesbih-count">0</div>
+              <div id="tesbihTarget" class="muted small">/ 33</div>
+            </div>
+          </button>
+
+          <div class="tesbih-meta">
+            <div><span class="muted small">Tur</span> <strong id="tesbihLap">0</strong></div>
+            <div><span class="muted small">Toplam</span> <strong id="tesbihTotal">0</strong></div>
+          </div>
+
+          <div class="tesbih-actions">
+            <button id="tesbihMinus" class="btn btn-soft" type="button">−1 Geri</button>
+            <button id="tesbihReset" class="btn btn-soft danger" type="button">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AYARLAR -->
+    <section id="ayar" class="tab-pane" hidden>
+      <div id="nativeStatusCard" class="card" hidden>
+        <div class="card-head">
+          <h2>Sistem Durumu &amp; İzinler</h2>
+        </div>
+        <div id="statusGrid" class="status-grid"></div>
+        <div class="btn-row">
+          <button id="permFix" class="btn btn-primary" type="button">Bildirim Ayarları</button>
+          <button id="exactFix" class="btn btn-soft" type="button" hidden>Tam Zamanlı Alarm</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Görünüm Teması</h2>
+        </div>
+        <div class="segmented" id="themePicker" role="tablist" aria-label="Tema seçimi">
+          <button type="button" data-theme="auto">Sistem</button>
+          <button type="button" data-theme="light">Açık</button>
+          <button type="button" data-theme="dark">Koyu</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Ezan Uyarıları</h2>
+        </div>
+        <div id="webPermWrap">
+          <button id="perm" class="btn btn-primary wide" type="button">Bildirim ve Sesi Etkinleştir</button>
+          <p id="permState" class="muted small"></p>
+        </div>
+        <div id="alerts" class="switch-list"></div>
+
+        <div class="field-row">
+          <label for="pre">Vakitten önce hatırlat</label>
+          <select id="pre">
+            <option value="0">Kapalı</option>
+            <option value="5">5 dakika</option>
+            <option value="10">10 dakika</option>
+            <option value="15">15 dakika</option>
+            <option value="30">30 dakika</option>
+            <option value="45">45 dakika</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label for="tone">Uyarı sesi</label>
+          <select id="tone">
+            <option value="cift">Çift çan</option>
+            <option value="yumusak">Yumuşak</option>
+            <option value="alarm">Varsayılan alarm</option>
+            <option value="dosya" id="optFile">Kendi ses dosyam</option>
+          </select>
+        </div>
+
+        <div class="field-row" id="fileRow">
+          <label for="file">Ses dosyası</label>
+          <input type="file" id="file" accept="audio/*">
+        </div>
+
+        <div class="btn-row">
+          <button id="try" class="btn btn-soft" type="button">Sesi Dene</button>
+          <button id="stop" class="btn btn-soft" type="button">Durdur</button>
+          <button id="testNotif" class="btn btn-gold" type="button">Bildirim Testi</button>
+        </div>
+
+        <p id="alarmNote" class="note-box">Uyarılar uygulama açıkken çalar. Arka planda kesin ezan için Android sürümü kullanılır.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Özel Hatırlatıcılar</h2>
+        </div>
+        <div class="rem-form">
+          <input id="rtext" type="text" placeholder="Örn. Cuma hazırlığı, teheccüd…">
+          <input id="rtime" type="time" value="08:00">
+          <button id="radd" class="btn btn-primary" type="button">Ekle</button>
+        </div>
+        <ul id="rlist" class="rem-list"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Hesaplama Yöntemi</h2>
+        </div>
+        <div class="field-row">
+          <label for="method">Takvim kaynağı</label>
+          <select id="method">
+            <option value="13">Diyanet (Türkiye)</option>
+            <option value="3">Dünya İslam Birliği (MWL)</option>
+            <option value="4">Ümmü’l-Kurâ (Mekke)</option>
+            <option value="5">Mısır Genel Otoritesi</option>
+            <option value="2">ISNA (K. Amerika)</option>
+          </select>
+        </div>
+        <p class="muted small">Resmî takvimle birkaç dakikalık fark oluşursa aşağıdan vakitleri ± dakika olarak ince ayarlayabilirsiniz.</p>
+        <div id="offsetsGrid" class="offsets-grid"></div>
+      </div>
+
+      <div class="card about-card">
+        <strong>Ezan Vakti Pro</strong>
+        <p class="muted small">Sürüm 1.0 · Vakit verileri Aladhan, hava durumu Open-Meteo, Kur’an-ı Kerîm metinleri AlQuran Cloud üzerinden sağlanır.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- KONUM SEÇİM SHEET -->
+  <div id="locSheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Konum seç">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h2>Konum Seç</h2>
+        <button id="closeSheet" class="icon-btn" type="button" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <button id="gpsBtn" class="btn btn-primary wide" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        GPS ile Konumumu Bul
+      </button>
+      <div class="search-row">
+        <input id="sheetCity" type="search" placeholder="Şehir veya ilçe ara…">
+        <button id="sheetFind" class="btn btn-gold" type="button">Ara</button>
+      </div>
+      <ul id="sheetResults" class="result-list" hidden></ul>
+      <div class="muted small sheet-sub">Popüler Şehirler</div>
+      <div id="sheetPresets" class="quick-cities"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Ana menü">
+    <button type="button" data-t="vakit" class="on">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </span>
+      <span class="nav-lbl">Vakitler</span>
+    </button>
+    <button type="button" data-t="kuran">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+      <span class="nav-lbl">Kur’an</span>
+    </button>
+    <button type="button" data-t="dunya">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </span>
+      <span class="nav-lbl">Kıble</span>
+    </button>
+    <button type="button" data-t="kaza">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="17.5" cy="9" r="2.2"/><circle cx="15.5" cy="15.5" r="2.2"/><circle cx="8.5" cy="15.5" r="2.2"/><circle cx="6.5" cy="9" r="2.2"/><path d="M12 17.5v3.5"/></svg>
+      </span>
+      <span class="nav-lbl">Kaza</span>
+    </button>
+    <button type="button" data-t="ayar">
+      <span class="nav-pill">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
+      <span class="nav-lbl">Ayarlar</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
