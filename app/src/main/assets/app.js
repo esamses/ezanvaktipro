@@ -109,9 +109,9 @@ const S = {
     { name: 'Londra', tz: 'Europe/London', lat: 51.5072, lon: -0.1276 },
     { name: 'New York', tz: 'America/New_York', lat: 40.7128, lon: -74.006 }
   ]),
-  arSize: load('arSize', 28),
+  arSize: load('arSize', 27),
   trSize: load('trSize', 15),
-  rmode: load('rmode', 'both'),
+  rmode: load('rmode', 'mushaf'),
   tesbih: load('tesbih', { preset: 0, count: 0, lap: 0, total: 0 })
 };
 
@@ -119,6 +119,11 @@ let days = [];
 let lastSync = '';
 let currentTab = 'vakit';
 let currentSurah = 0;
+let currentPage = 0;
+let readerSource = 'surah'; // 'surah' | 'page'
+let lastLoadedSurahData = null;
+let lastLoadedPageData = null;
+let activeSheetAyah = null;
 let cachedSurahs = new Set();
 let dailyVerseObj = null;
 let minVerseOffset = 0;
@@ -463,6 +468,8 @@ const NAMES = "Fâtiha,Bakara,Âl-i İmrân,Nisâ,Mâide,En'âm,A'râf,Enfâl,Te
 const NAMES_AR = "الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس".split(',');
 const AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const MEDENI = new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+const SURAH_PAGES = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+const toArabicDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const VERSES = ['2:152','2:153','2:186','2:286','3:139','3:159','8:46','9:51','12:87','13:28','14:7','16:97','16:128','20:46','29:69','39:53','40:60','47:7','50:16','57:4','65:2','65:3','93:3','93:5','94:5','94:6'];
 
 async function loadVerse(ref, box, onReady) {
@@ -531,7 +538,14 @@ const dbOp = async (mode, fn) => {
 const dbGet = k => dbOp('readonly', s => s.get(k)).catch(() => null);
 const dbPut = (k, v) => dbOp('readwrite', s => s.put(v, k)).catch(() => {});
 const dbKeys = () => dbOp('readonly', s => s.getAllKeys()).catch(() => []);
-const zipAyahs = (a, b) => a.map((x, i) => ({ ar: x.text, tr: b[i].text }));
+const zipAyahs = (a, b, fallbackSurah) => a.map((x, i) => ({
+  ar: x.text,
+  tr: b[i].text,
+  s: x.surah?.number || fallbackSurah || 1,
+  a: x.numberInSurah || (i + 1),
+  page: x.page || 0,
+  juz: x.juz || 0
+}));
 
 async function refreshCachedSurahs() {
   const keys = await dbKeys();
@@ -564,7 +578,7 @@ function surahList() {
       const info = el('div', null, 'surah-info');
       const nameRow = el('div', n, 'surah-name');
       if (cachedSurahs.has(i)) nameRow.append(el('span', '', 'offline-dot'));
-      const meta = `${MEDENI.has(i) ? 'Medenî' : 'Mekkî'} · ${AYAH_COUNTS[i - 1]} ayet`;
+      const meta = `${MEDENI.has(i) ? 'Medenî' : 'Mekkî'} · ${AYAH_COUNTS[i - 1]} ayet · Syf. ${SURAH_PAGES[i - 1]}`;
       info.append(nameRow, el('div', meta, 'surah-meta'));
 
       li.append(num, info, el('span', NAMES_AR[i - 1], 'surah-ar'));
@@ -581,98 +595,264 @@ function surahList() {
   const last = load('last', null);
   $('#resume').hidden = !last;
   if (last) {
-    $('#resumeLabel').textContent = `${NAMES[last.s - 1]} Sûresi · ${last.a}. ayet`;
-    $('#resume').onclick = () => openSurah(last.s, last.a);
+    const pg = last.p ? ` · Syf. ${last.p}` : '';
+    $('#resumeLabel').textContent = `${NAMES[last.s - 1]} Sûresi · ${last.a}. ayet${pg}`;
+    $('#resume').onclick = () => last.mode === 'page' && last.p ? openPage(last.p, last.s, last.a) : openSurah(last.s, last.a);
+    $('#pageInput').placeholder = String(last.p || 1);
   }
 }
 
-function applyReaderPrefs() {
-  document.documentElement.style.setProperty('--ar-size', S.arSize + 'px');
-  document.documentElement.style.setProperty('--tr-size', S.trSize + 'px');
-  $$('.reader-modes button').forEach(b => b.classList.toggle('on', b.dataset.rmode === S.rmode));
-  $$('#ayahs .ayah-ar').forEach(e => { e.hidden = S.rmode === 'tr'; });
-  $$('#ayahs .ayah-tr').forEach(e => { e.hidden = S.rmode === 'ar'; });
-}
-
-function stripLeadingBismillah(arText, surahNum, ayahIdx) {
-  if (surahNum === 1 || surahNum === 9 || ayahIdx !== 0) return arText;
-  const cleaned = arText.replace(/^\uFEFF?\s*بِسْمِ\s+اللّٰهِ\s+الرَّحْمٰنِ\s+الرَّحِيمِ\s*/, '')
+function stripLeadingBismillah(arText, surahNum, ayahNum) {
+  if (surahNum === 1 || surahNum === 9 || ayahNum !== 1) return arText;
+  const cleaned = arText
+    .replace(/^\uFEFF?\s*بِسْمِ\s+اللّٰهِ\s+الرَّحْمٰنِ\s+الرَّحِيمِ\s*/, '')
     .replace(/^\uFEFF?\s*بِسۡمِ\s+ٱللَّهِ\s+ٱلرَّحۡمَـٰنِ\s+ٱلرَّحِيمِ\s*/, '');
   return cleaned.trim() ? cleaned : arText;
 }
 
-async function openSurah(n, atAyah) {
-  currentSurah = n;
-  $('#surahList').hidden = true;
-  $('#reader').hidden = false;
-  $('#stitle').textContent = `${n}. ${NAMES[n - 1]} Sûresi`;
-  $('#smeta').textContent = `${NAMES_AR[n - 1]} · ${MEDENI.has(n) ? 'Medenî' : 'Mekkî'} · ${AYAH_COUNTS[n - 1]} ayet`;
-  $('#bismillah').hidden = (n === 1 || n === 9);
-  $('#prevSurah').disabled = n <= 1;
-  $('#nextSurah').disabled = n >= 114;
+function applyReaderPrefs() {
+  if (!['mushaf', 'meal', 'both'].includes(S.rmode)) S.rmode = 'mushaf';
+  document.documentElement.style.setProperty('--ar-size', S.arSize + 'px');
+  document.documentElement.style.setProperty('--tr-size', S.trSize + 'px');
+  $$('.reader-modes button').forEach(b => b.classList.toggle('on', b.dataset.rmode === S.rmode));
+  $('#mushafHint').hidden = S.rmode === 'both';
+  $('#mushafHint').textContent = S.rmode === 'mushaf'
+    ? 'Mealini görmek veya işaretlemek için herhangi bir ayete dokunun.'
+    : 'Arapça aslını görmek veya işaretlemek için ayete dokunun.';
+}
 
-  const box = $('#ayahs');
-  box.replaceChildren(el('div', 'Sûre yükleniyor…', 'empty-state'));
-  window.scrollTo(0, 0);
+function openAyahSheet(ayahObj, domNode) {
+  activeSheetAyah = ayahObj;
+  $$('#ayahs .selected').forEach(e => e.classList.remove('selected'));
+  if (domNode) domNode.classList.add('selected');
 
+  const sName = NAMES[ayahObj.s - 1];
   const last = load('last', null);
-  try {
-    let a = await dbGet('s' + n);
-    if (!a) {
-      const r = await getJSON(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,tr.diyanet`);
-      a = zipAyahs(r.data[0].ayahs, r.data[1].ayahs);
-      dbPut('s' + n, a);
-      cachedSurahs.add(n);
-    }
-    box.replaceChildren(...a.map((v, i) => {
-      const ayahNo = i + 1;
-      const isMarked = last && last.s === n && last.a === ayahNo;
+  const isMarked = last && last.s === ayahObj.s && last.a === ayahObj.a;
+
+  $('#asTitle').textContent = `${sName} Sûresi · ${ayahObj.a}. Ayet`;
+  const parts = [];
+  if (ayahObj.juz) parts.push(`${ayahObj.juz}. Cüz`);
+  if (ayahObj.page) parts.push(`Sayfa ${ayahObj.page}`);
+  $('#asMeta').textContent = parts.join(' · ') || `${ayahObj.s}:${ayahObj.a}`;
+  $('#asAr').textContent = stripLeadingBismillah(ayahObj.ar, ayahObj.s, ayahObj.a);
+  $('#asTr').textContent = ayahObj.tr;
+  $('#asMark').textContent = isMarked ? 'İşaretli ✓' : 'Burada Kaldım';
+  $('#ayahSheet').hidden = false;
+  haptic(10);
+}
+
+function closeAyahSheet() {
+  $('#ayahSheet').hidden = true;
+  $$('#ayahs .selected').forEach(e => e.classList.remove('selected'));
+  activeSheetAyah = null;
+}
+
+$('#closeAyahSheet').onclick = closeAyahSheet;
+$('#ayahSheet').onclick = e => { if (e.target.id === 'ayahSheet') closeAyahSheet(); };
+$('#asMark').onclick = () => {
+  if (!activeSheetAyah) return;
+  const o = activeSheetAyah;
+  save('last', { s: o.s, a: o.a, p: o.page || SURAH_PAGES[o.s - 1], mode: readerSource });
+  $$('#ayahs .marked').forEach(e => e.classList.remove('marked'));
+  const target = $(`#ayahs [data-ref="${o.s}:${o.a}"]`);
+  if (target) target.classList.add('marked');
+  $('#asMark').textContent = 'İşaretli ✓';
+  haptic(18);
+  toast(`${NAMES[o.s - 1]} ${o.a}. ayet işaretlendi`);
+};
+$('#asCopy').onclick = () => {
+  if (!activeSheetAyah) return;
+  const o = activeSheetAyah;
+  copyText(`${stripLeadingBismillah(o.ar, o.s, o.a)}\n\n${o.a}. ${o.tr}\n— ${NAMES[o.s - 1]} Sûresi`);
+};
+$('#asShare').onclick = () => {
+  if (!activeSheetAyah) return;
+  const o = activeSheetAyah;
+  shareText(`${stripLeadingBismillah(o.ar, o.s, o.a)}\n\n${o.a}. ${o.tr}\n— ${NAMES[o.s - 1]} Sûresi`);
+};
+
+function makeSurahBanner(surahNum) {
+  const b = el('div', null, 'mushaf-surah-banner');
+  b.append(
+    el('div', `سُورَةُ ${NAMES_AR[surahNum - 1]}`, 'mushaf-surah-ar'),
+    el('div', `${surahNum}. ${NAMES[surahNum - 1]} Sûresi · ${MEDENI.has(surahNum) ? 'Medenî' : 'Mekkî'} · ${AYAH_COUNTS[surahNum - 1]} ayet`, 'mushaf-surah-tr')
+  );
+  return b;
+}
+
+function renderAyahsIntoView(ayahs, atRef) {
+  const box = $('#ayahs');
+  const last = load('last', null);
+  applyReaderPrefs();
+
+  if (S.rmode === 'both') {
+    const cards = [];
+    let lastSurahSeen = 0;
+    for (const v of ayahs) {
+      if (v.s !== lastSurahSeen && v.a === 1) {
+        cards.push(makeSurahBanner(v.s));
+        if (v.s !== 1 && v.s !== 9) cards.push(el('div', 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ', 'mushaf-bismillah'));
+      }
+      lastSurahSeen = v.s;
+      const isMarked = last && last.s === v.s && last.a === v.a;
       const card = el('div', null, 'ayah-card' + (isMarked ? ' marked' : ''));
+      card.dataset.ref = `${v.s}:${v.a}`;
       const top = el('div', null, 'ayah-top');
-      top.append(el('span', String(ayahNo), 'ayah-num'));
+      top.append(el('span', `${v.a}`, 'ayah-num'));
 
       const acts = el('div', null, 'ayah-actions');
-      const bm = el('button', null, 'icon-btn');
+      const bm = el('button', null, 'icon-btn bm-btn');
       bm.type = 'button';
       bm.setAttribute('aria-label', 'Burada kaldım olarak işaretle');
       bm.innerHTML = isMarked ? ICONS.bookmarkFill : ICONS.bookmark;
       bm.style.color = isMarked ? 'var(--gold)' : '';
       bm.onclick = () => {
-        save('last', { s: n, a: ayahNo });
+        save('last', { s: v.s, a: v.a, p: v.page || SURAH_PAGES[v.s - 1], mode: readerSource });
         $$('#ayahs .ayah-card').forEach(c => c.classList.remove('marked'));
-        $$('#ayahs .ayah-card .bm-btn').forEach(b => { b.innerHTML = ICONS.bookmark; b.style.color = ''; });
+        $$('#ayahs .bm-btn').forEach(b => { b.innerHTML = ICONS.bookmark; b.style.color = ''; });
         card.classList.add('marked');
         bm.innerHTML = ICONS.bookmarkFill;
         bm.style.color = 'var(--gold)';
         haptic(18);
-        toast(`${NAMES[n - 1]} ${ayahNo}. ayet işaretlendi`);
+        toast(`${NAMES[v.s - 1]} ${v.a}. ayet işaretlendi`);
       };
-      bm.classList.add('bm-btn');
-
       const cp = el('button', null, 'icon-btn');
-      cp.type = 'button';
-      cp.setAttribute('aria-label', 'Ayeti kopyala');
-      cp.innerHTML = ICONS.copy;
-      cp.onclick = () => copyText(`${v.ar}\n\n${ayahNo}. ${v.tr}\n— ${NAMES[n - 1]} Sûresi`);
-
+      cp.type = 'button'; cp.setAttribute('aria-label', 'Ayeti kopyala'); cp.innerHTML = ICONS.copy;
+      cp.onclick = () => copyText(`${stripLeadingBismillah(v.ar, v.s, v.a)}\n\n${v.a}. ${v.tr}\n— ${NAMES[v.s - 1]} Sûresi`);
       const sh = el('button', null, 'icon-btn');
-      sh.type = 'button';
-      sh.setAttribute('aria-label', 'Ayeti paylaş');
-      sh.innerHTML = ICONS.share;
-      sh.onclick = () => shareText(`${v.ar}\n\n${ayahNo}. ${v.tr}\n— ${NAMES[n - 1]} Sûresi`);
-
+      sh.type = 'button'; sh.setAttribute('aria-label', 'Ayeti paylaş'); sh.innerHTML = ICONS.share;
+      sh.onclick = () => shareText(`${stripLeadingBismillah(v.ar, v.s, v.a)}\n\n${v.a}. ${v.tr}\n— ${NAMES[v.s - 1]} Sûresi`);
       acts.append(bm, cp, sh);
       top.append(acts);
-
-      const arEl = el('div', stripLeadingBismillah(v.ar, n, i), 'ayah-ar');
-      const trEl = el('p', v.tr, 'ayah-tr');
-      card.append(top, arEl, trEl);
-      return card;
-    }));
-    applyReaderPrefs();
-    if (atAyah) {
-      setTimeout(() => box.children[atAyah - 1]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+      card.append(top, el('div', stripLeadingBismillah(v.ar, v.s, v.a), 'ayah-ar'), el('p', v.tr, 'ayah-tr'));
+      cards.push(card);
     }
+    box.replaceChildren(...cards);
+  } else {
+    // Sayfa bazlı grupla (eski önbellekte page yoksa tek bir kesintisiz Mushaf sayfasında göster)
+    const groups = [];
+    for (const v of ayahs) {
+      const pKey = v.page || (readerSource === 'surah' ? SURAH_PAGES[v.s - 1] : 0);
+      if (!groups.length || groups[groups.length - 1].page !== pKey) {
+        groups.push({ page: pKey, juz: v.juz || 0, surah: v.s, items: [] });
+      }
+      groups[groups.length - 1].items.push(v);
+    }
+
+    const pages = groups.map(grp => {
+      const pageEl = el('article', null, 'mushaf-page');
+      const inner = el('div', null, 'mushaf-inner');
+
+      // Sayfa üst başlığı (Cüz + Sûre adı)
+      const head = el('div', null, 'mushaf-page-head');
+      const juzLbl = grp.juz ? `${grp.juz}. Cüz` : (readerSource === 'surah' ? `${NAMES[grp.surah - 1]}` : '');
+      head.append(el('span', juzLbl), el('span', NAMES_AR[grp.surah - 1], 'ar-head'));
+      inner.append(head);
+
+      // Akış blokları: yeni sûre başladığında başlık bandı + Besmele + kesintisiz ayet akışı
+      let flow = null;
+      const flushFlow = () => {
+        if (flow && flow.childNodes.length) inner.append(flow);
+        flow = null;
+      };
+
+      for (const v of grp.items) {
+        if (v.a === 1) {
+          flushFlow();
+          inner.append(makeSurahBanner(v.s));
+          if (v.s !== 1 && v.s !== 9) {
+            inner.append(el('div', 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ', 'mushaf-bismillah'));
+          }
+        }
+        if (!flow) flow = el('div', null, S.rmode === 'mushaf' ? 'mushaf-text' : 'mushaf-meal-text');
+
+        const isMarked = last && last.s === v.s && last.a === v.a;
+        const span = el('span', null, (S.rmode === 'mushaf' ? 'mushaf-ayah' : 'meal-ayah') + (isMarked ? ' marked' : ''));
+        span.dataset.ref = `${v.s}:${v.a}`;
+        if (S.rmode === 'mushaf') {
+          span.append(document.createTextNode(stripLeadingBismillah(v.ar, v.s, v.a)));
+          const end = el('span', `﴿${toArabicDigits(v.a)}﴾`, 'ayah-end');
+          span.append(end);
+          span.append(document.createTextNode(' '));
+        } else {
+          span.append(el('span', String(v.a), 'meal-num'));
+          span.append(document.createTextNode(v.tr + ' '));
+        }
+        span.onclick = () => openAyahSheet(v, span);
+        flow.append(span);
+      }
+      flushFlow();
+
+      // Sayfa alt bilgisi
+      const foot = el('div', null, 'mushaf-page-foot');
+      const pText = grp.page ? `Sayfa ${grp.page} · ${toArabicDigits(grp.page)}` : NAMES[grp.surah - 1];
+      foot.append(el('span', pText, 'mushaf-page-pill'));
+      inner.append(foot);
+
+      pageEl.append(inner);
+      return pageEl;
+    });
+    box.replaceChildren(...pages);
+  }
+
+  if (atRef) {
+    setTimeout(() => {
+      const target = box.querySelector(`[data-ref="${atRef}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('selected');
+        setTimeout(() => target.classList.remove('selected'), 1600);
+      }
+    }, 180);
+  }
+}
+
+function updateReaderHeader() {
+  if (readerSource === 'page') {
+    const first = lastLoadedPageData?.[0];
+    const sLabel = first ? `${NAMES[first.s - 1]} Sûresi` : 'Kur’ân-ı Kerîm';
+    $('#stitle').textContent = `Mushaf · Sayfa ${currentPage}`;
+    $('#smeta').textContent = `${sLabel}${first?.juz ? ` · ${first.juz}. Cüz` : ''} · 604 sayfa`;
+    $('#prevSurah').textContent = '← Önceki Sayfa';
+    $('#nextSurah').textContent = 'Sonraki Sayfa →';
+    $('#prevSurah').disabled = currentPage <= 1;
+    $('#nextSurah').disabled = currentPage >= 604;
+  } else {
+    $('#stitle').textContent = `${currentSurah}. ${NAMES[currentSurah - 1]} Sûresi`;
+    $('#smeta').textContent = `${NAMES_AR[currentSurah - 1]} · ${MEDENI.has(currentSurah) ? 'Medenî' : 'Mekkî'} · ${AYAH_COUNTS[currentSurah - 1]} ayet · Syf. ${SURAH_PAGES[currentSurah - 1]}`;
+    $('#prevSurah').textContent = '← Önceki Sûre';
+    $('#nextSurah').textContent = 'Sonraki Sûre →';
+    $('#prevSurah').disabled = currentSurah <= 1;
+    $('#nextSurah').disabled = currentSurah >= 114;
+  }
+}
+
+async function openSurah(n, atAyah) {
+  readerSource = 'surah';
+  currentSurah = n;
+  lastLoadedSurahData = null;
+  $('#surahList').hidden = true;
+  $('#reader').hidden = false;
+  updateReaderHeader();
+
+  const box = $('#ayahs');
+  box.replaceChildren(el('div', 'Sûre yükleniyor…', 'empty-state'));
+  window.scrollTo(0, 0);
+
+  try {
+    let a = await dbGet('s' + n);
+    if (!a) {
+      const r = await getJSON(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani,tr.diyanet`);
+      a = zipAyahs(r.data[0].ayahs, r.data[1].ayahs, n);
+      dbPut('s' + n, a);
+      cachedSurahs.add(n);
+    } else {
+      // Eski önbellek formatı için s/a alanlarını güvenceye al
+      a = a.map((x, idx) => ({ ...x, s: x.s || n, a: x.a || (idx + 1) }));
+    }
+    lastLoadedSurahData = a;
+    renderAyahsIntoView(a, atAyah ? `${n}:${atAyah}` : null);
   } catch {
     const retry = el('button', 'Tekrar Dene', 'btn btn-primary');
     retry.onclick = () => openSurah(n, atAyah);
@@ -682,20 +862,73 @@ async function openSurah(n, atAyah) {
   }
 }
 
+async function openPage(pageNum, focusSurah, focusAyah) {
+  const p = Math.max(1, Math.min(604, Math.floor(+pageNum) || 1));
+  readerSource = 'page';
+  currentPage = p;
+  lastLoadedPageData = null;
+  $('#surahList').hidden = true;
+  $('#reader').hidden = false;
+  updateReaderHeader();
+
+  const box = $('#ayahs');
+  box.replaceChildren(el('div', `Sayfa ${p} yükleniyor…`, 'empty-state'));
+  window.scrollTo(0, 0);
+
+  try {
+    let a = await dbGet('p' + p);
+    if (!a) {
+      const r = await getJSON(`https://api.alquran.cloud/v1/page/${p}/editions/quran-uthmani,tr.diyanet`);
+      a = zipAyahs(r.data[0].ayahs, r.data[1].ayahs);
+      dbPut('p' + p, a);
+    }
+    lastLoadedPageData = a;
+    updateReaderHeader();
+    renderAyahsIntoView(a, focusSurah && focusAyah ? `${focusSurah}:${focusAyah}` : null);
+  } catch {
+    const retry = el('button', 'Tekrar Dene', 'btn btn-primary');
+    retry.onclick = () => openPage(p);
+    const empty = el('div', null, 'empty-state');
+    empty.append(el('p', 'Sayfa yüklenemedi. İnternet bağlantınızı kontrol edin.'), retry);
+    box.replaceChildren(empty);
+  }
+}
+
+$('#pageGo').onclick = () => {
+  const v = parseInt($('#pageInput').value || $('#pageInput').placeholder || '1', 10);
+  if (isNaN(v) || v < 1 || v > 604) return toast('1 ile 604 arasında bir sayfa girin');
+  openPage(v);
+};
+$('#pageInput').onkeydown = e => { if (e.key === 'Enter') $('#pageGo').click(); };
+
 $('#back').onclick = () => {
+  closeAyahSheet();
   $('#reader').hidden = true;
   $('#surahList').hidden = false;
   currentSurah = 0;
+  currentPage = 0;
   surahList();
 };
-$('#prevSurah').onclick = () => { if (currentSurah > 1) openSurah(currentSurah - 1); };
-$('#nextSurah').onclick = () => { if (currentSurah < 114) openSurah(currentSurah + 1); };
+$('#prevSurah').onclick = () => {
+  if (readerSource === 'page') { if (currentPage > 1) openPage(currentPage - 1); }
+  else if (currentSurah > 1) openSurah(currentSurah - 1);
+};
+$('#nextSurah').onclick = () => {
+  if (readerSource === 'page') { if (currentPage < 604) openPage(currentPage + 1); }
+  else if (currentSurah < 114) openSurah(currentSurah + 1);
+};
 $('#q').oninput = surahList;
 $('#qClear').onclick = () => { $('#q').value = ''; surahList(); };
-$('#fontUp').onclick = () => { S.arSize = Math.min(42, S.arSize + 2); S.trSize = Math.min(22, S.trSize + 1); save('arSize', S.arSize); save('trSize', S.trSize); applyReaderPrefs(); };
-$('#fontDown').onclick = () => { S.arSize = Math.max(20, S.arSize - 2); S.trSize = Math.max(12, S.trSize - 1); save('arSize', S.arSize); save('trSize', S.trSize); applyReaderPrefs(); };
+$('#fontUp').onclick = () => { S.arSize = Math.min(44, S.arSize + 2); S.trSize = Math.min(22, S.trSize + 1); save('arSize', S.arSize); save('trSize', S.trSize); applyReaderPrefs(); };
+$('#fontDown').onclick = () => { S.arSize = Math.max(19, S.arSize - 2); S.trSize = Math.max(12, S.trSize - 1); save('arSize', S.arSize); save('trSize', S.trSize); applyReaderPrefs(); };
 $$('.reader-modes button').forEach(b => {
-  b.onclick = () => { S.rmode = b.dataset.rmode; save('rmode', S.rmode); applyReaderPrefs(); };
+  b.onclick = () => {
+    S.rmode = b.dataset.rmode;
+    save('rmode', S.rmode);
+    const data = readerSource === 'page' ? lastLoadedPageData : lastLoadedSurahData;
+    if (data) renderAyahsIntoView(data);
+    else applyReaderPrefs();
+  };
 });
 
 $('#dl').onclick = async () => {
@@ -714,7 +947,7 @@ $('#dl').onclick = async () => {
       getJSON('https://api.alquran.cloud/v1/quran/tr.diyanet', 45000)
     ]);
     for (let i = 0; i < 114; i++) {
-      await dbPut('s' + (i + 1), zipAyahs(ar.data.surahs[i].ayahs, tr.data.surahs[i].ayahs));
+      await dbPut('s' + (i + 1), zipAyahs(ar.data.surahs[i].ayahs, tr.data.surahs[i].ayahs, i + 1));
       cachedSurahs.add(i + 1);
       if ((i + 1) % 6 === 0 || i === 113) {
         const pct = Math.round(((i + 1) / 114) * 100);
@@ -1394,6 +1627,10 @@ $$('.bottom-nav button').forEach(b => {
 });
 
 window.handleBack = () => {
+  if (!$('#ayahSheet').hidden) {
+    closeAyahSheet();
+    return true;
+  }
   if (!$('#locSheet').hidden) {
     $('#locSheet').hidden = true;
     return true;

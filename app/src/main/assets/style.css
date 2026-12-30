@@ -944,6 +944,292 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .reader-nav .btn { flex: 1; }
 
+/* MUSHAF PAGE JUMP & AUTHENTIC MUSHAF LAYOUT */
+.mushaf-jump-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 15px;
+  padding: 8px 10px 8px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.mushaf-jump-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.mushaf-jump-label svg { color: var(--gold); flex-shrink: 0; }
+
+.mushaf-jump-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mushaf-jump-ctrl input {
+  width: 68px;
+  min-height: 38px;
+  padding: 6px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mushaf-jump-ctrl .btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.mushaf-hint {
+  text-align: center;
+  margin: -4px 0 10px;
+  font-size: 12px;
+}
+
+.mushaf-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mushaf-page {
+  --paper: #fcf7eb;
+  --paper-edge: #f3ead3;
+  --mushaf-ink: #1a211d;
+  --mushaf-frame: #b88a2e;
+  --mushaf-frame-soft: rgba(184, 138, 46, 0.35);
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, #fffdf7 0%, var(--paper) 65%, var(--paper-edge) 100%);
+  color: var(--mushaf-ink);
+  border-radius: 18px;
+  padding: 10px;
+  border: 2px solid var(--mushaf-frame);
+  box-shadow: 0 14px 30px rgba(14, 34, 24, 0.14), inset 0 0 28px rgba(184, 138, 46, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .mushaf-page {
+    --paper: #0e1e19;
+    --paper-edge: #0a1612;
+    --mushaf-ink: #f3ede0;
+    --mushaf-frame: rgba(226, 190, 104, 0.58);
+    --mushaf-frame-soft: rgba(226, 190, 104, 0.24);
+    background: linear-gradient(180deg, #10241e 0%, var(--paper) 60%, var(--paper-edge) 100%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 0 26px rgba(226, 190, 104, 0.04);
+  }
+}
+
+:root[data-theme="dark"] .mushaf-page {
+  --paper: #0e1e19;
+  --paper-edge: #0a1612;
+  --mushaf-ink: #f3ede0;
+  --mushaf-frame: rgba(226, 190, 104, 0.58);
+  --mushaf-frame-soft: rgba(226, 190, 104, 0.24);
+  background: linear-gradient(180deg, #10241e 0%, var(--paper) 60%, var(--paper-edge) 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 0 26px rgba(226, 190, 104, 0.04);
+}
+
+.mushaf-inner {
+  border: 1px solid var(--mushaf-frame-soft);
+  border-radius: 12px;
+  padding: 12px 14px 10px;
+}
+
+.mushaf-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--mushaf-frame-soft);
+  letter-spacing: 0.01em;
+}
+
+.mushaf-page-head .ar-head {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 15px;
+}
+
+.mushaf-surah-banner {
+  position: relative;
+  text-align: center;
+  margin: 8px 0 10px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1.5px solid var(--mushaf-frame);
+  background: linear-gradient(90deg, rgba(184, 138, 46, 0.06), rgba(184, 138, 46, 0.18), rgba(184, 138, 46, 0.06));
+}
+
+.mushaf-surah-banner::before,
+.mushaf-surah-banner::after {
+  content: "۞";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold);
+  font-size: 16px;
+}
+
+.mushaf-surah-banner::before { left: 12px; }
+.mushaf-surah-banner::after { right: 12px; }
+
+.mushaf-surah-ar {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--mushaf-ink);
+}
+
+.mushaf-surah-tr {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-top: 1px;
+}
+
+.mushaf-bismillah {
+  text-align: center;
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: calc(var(--ar-size, 28px) * 0.96);
+  line-height: 1.9;
+  color: var(--mushaf-ink);
+  margin: 4px 0 10px;
+}
+
+.mushaf-text {
+  direction: rtl;
+  text-align: justify;
+  text-align-last: center;
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  font-size: var(--ar-size, 28px);
+  line-height: 2.28;
+  color: var(--mushaf-ink);
+  word-spacing: 1px;
+  padding: 2px 2px 6px;
+}
+
+.mushaf-ayah {
+  display: inline;
+  border-radius: 7px;
+  padding: 1px 2px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.mushaf-ayah:active,
+.mushaf-ayah.selected {
+  background: rgba(184, 138, 46, 0.24);
+}
+
+.mushaf-ayah.marked {
+  background: rgba(70, 192, 134, 0.2);
+  box-shadow: inset 0 -2px 0 var(--ok);
+}
+
+.ayah-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 5px;
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 0.72em;
+  line-height: 1;
+  color: var(--gold);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.mushaf-meal-text {
+  font-size: var(--tr-size, 15px);
+  line-height: 1.85;
+  color: var(--mushaf-ink);
+  text-align: justify;
+  padding: 2px 2px 6px;
+}
+
+.meal-ayah {
+  display: inline;
+  border-radius: 6px;
+  padding: 1px 2px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.meal-ayah:active,
+.meal-ayah.selected {
+  background: rgba(184, 138, 46, 0.22);
+}
+
+.meal-ayah.marked {
+  background: rgba(70, 192, 134, 0.18);
+  box-shadow: inset 0 -2px 0 var(--ok);
+}
+
+.meal-num {
+  font-size: 0.72em;
+  font-weight: 800;
+  color: var(--gold);
+  margin-right: 3px;
+  vertical-align: super;
+}
+
+.mushaf-page-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mushaf-frame-soft);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mushaf-page-pill {
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mushaf-frame-soft);
+  background: rgba(184, 138, 46, 0.09);
+  font-variant-numeric: tabular-nums;
+}
+
+/* AYAH DETAIL SHEET */
+.as-ar {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  direction: rtl;
+  text-align: right;
+  font-size: 26px;
+  line-height: 2.05;
+  color: var(--ink);
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--card-border);
+  margin-bottom: 12px;
+}
+
+.as-tr {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  padding: 0 2px;
+}
+
 /* QIBLA & WORLD */
 .qibla-card { text-align: center; }
 
